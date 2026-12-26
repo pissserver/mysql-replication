@@ -1,0 +1,69 @@
+
+services:
+  mysql-slave-piss:
+    image: mysql:5.6.51
+    container_name: mysql-slave-piss
+    restart: unless-stopped
+    command:
+      - --server-id=101
+      - --relay-log=mysql-piss-relay-bin
+      - --read-only=1
+    environment:
+      MYSQL_ROOT_PASSWORD: ${PISS_ROOT_PASSWORD:?Isi PISS_ROOT_PASSWORD di file .env}
+      MYSQL_DATABASE: db_piss
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - piss_slave_data:/var/lib/mysql
+
+  phpmyadmin-piss:
+    image: phpmyadmin/phpmyadmin:5.2
+    container_name: phpmyadmin-piss
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql-slave-piss
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: ${PISS_ROOT_PASSWORD}
+      UPLOAD_LIMIT: 512M
+      MEMORY_LIMIT: 1G
+      MAX_EXECUTION_TIME: 600
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      - mysql-slave-piss
+
+  mysql-slave-kantin:
+    image: mysql:5.6.51
+    container_name: mysql-slave-kantin
+    restart: unless-stopped
+    command:
+      - --server-id=102
+      - --relay-log=mysql-kantin-relay-bin
+      - --read-only=1
+    environment:
+      MYSQL_ROOT_PASSWORD: ${KANTIN_ROOT_PASSWORD:?Isi KANTIN_ROOT_PASSWORD di file .env}
+      MYSQL_DATABASE: db_kantin
+    ports:
+      - "127.0.0.1:3308:3306"
+    volumes:
+      - kantin_slave_data:/var/lib/mysql
+
+  phpmyadmin-kantin:
+    image: phpmyadmin/phpmyadmin:5.2
+    container_name: phpmyadmin-kantin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql-slave-kantin
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: ${KANTIN_ROOT_PASSWORD}
+      UPLOAD_LIMIT: 512M
+    ports:
+      - "127.0.0.1:8082:80"
+    depends_on:
+      - mysql-slave-kantin
+
+volumes:
+  piss_slave_data:
+  kantin_slave_data:
